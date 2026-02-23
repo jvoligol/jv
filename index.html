@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>João Victor Oliveira · Dev & Criador de Sites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #04040a;
+  --surface: #080810;
+  --surface2: #0c0c18;
+  --border: #13131f;
+  --border2: #1e1e2e;
+  --accent: #1a6fff;
+  --accent-dim: rgba(26,111,255,0.12);
+  --accent-glow: rgba(26,111,255,0.2);
+  --text: #e8e8f0;
+  --muted: #4a4a5e;
+  --muted2: #22222e;
+  --white: #ffffff;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden;}
+
+/* CURSOR */
+.cursor{position:fixed;width:10px;height:10px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s;}
+.cursor-ring{position:fixed;width:40px;height:40px;border:1.5px solid rgba(26,111,255,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:18px 52px;background:rgba(4,4,10,.85);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'JetBrains Mono',monospace;font-size:.88rem;color:var(--accent);letter-spacing:2px;}
+.nav-logo span{color:var(--muted);}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:600;transition:color .2s;}
+.nav-links a:hover{color:var(--white);}
+.nav-cta{background:var(--accent);color:#fff;padding:10px 24px;font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:background .2s,transform .15s;}
+.nav-cta:hover{background:#0d50dd;transform:translateY(-1px);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:140px 52px 80px;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 75% 75% at 40% 50%,black 20%,transparent 100%);opacity:.7;z-index:0;}
+.hero-glow{position:absolute;top:-150px;left:-150px;width:800px;height:800px;background:radial-gradient(circle,rgba(26,111,255,.1) 0%,transparent 65%);z-index:0;pointer-events:none;}
+.hero-glow2{position:absolute;bottom:-200px;right:-50px;width:500px;height:500px;background:radial-gradient(circle,rgba(26,111,255,.06) 0%,transparent 70%);z-index:0;pointer-events:none;}
+
+.hero-inner{position:relative;z-index:1;max-width:1100px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent);letter-spacing:2px;border:1px solid rgba(26,111,255,.25);padding:6px 16px;margin-bottom:40px;background:rgba(26,111,255,.06);opacity:0;animation:fadeUp .6s .2s forwards;}
+.hero-badge::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.hero-title{font-size:clamp(3.2rem,8.5vw,7.5rem);font-weight:800;line-height:.92;letter-spacing:-3px;color:var(--white);opacity:0;animation:fadeUp .7s .35s forwards;}
+.hero-title .name-line{display:block;}
+.hero-title .accent-line{display:block;color:var(--accent);}
+.hero-title .outline-line{display:block;-webkit-text-stroke:1.5px var(--border2);color:transparent;}
+
+.hero-desc{margin-top:32px;max-width:500px;font-size:1.02rem;color:var(--muted);line-height:1.75;opacity:0;animation:fadeUp .7s .5s forwards;}
+
+.hero-btns{margin-top:48px;display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fadeUp .7s .65s forwards;}
+.btn-main{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;padding:16px 32px;font-size:.88rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;transition:all .2s;border:none;cursor:pointer;}
+.btn-main:hover{background:#0d50dd;transform:translateY(-2px);box-shadow:0 16px 48px rgba(26,111,255,.3);}
+.btn-out{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--text);padding:16px 32px;font-size:.88rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border:1px solid var(--border2);transition:all .2s;}
+.btn-out:hover{border-color:var(--accent);color:var(--accent);}
+
+.hero-stats{margin-top:90px;display:flex;gap:0;border-top:1px solid var(--border);padding-top:52px;opacity:0;animation:fadeUp .7s .8s forwards;}
+.stat{flex:1;padding-right:52px;border-right:1px solid var(--border);margin-right:52px;}
+.stat:last-child{border:none;margin:0;padding:0;}
+.stat-n{font-size:3rem;font-weight:800;color:var(--white);letter-spacing:-2px;line-height:1;}
+.stat-n em{font-style:normal;color:var(--accent);}
+.stat-l{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;margin-top:6px;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTIONS */
+.section{padding:110px 52px;}
+.section-inner{max-width:1100px;margin:0 auto;}
+.stag{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent);letter-spacing:3px;text-transform:uppercase;display:block;margin-bottom:14px;}
+.stitle{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;color:var(--white);letter-spacing:-1.5px;line-height:1.05;}
+.stitle em{font-style:normal;color:var(--accent);}
+
+/* SOBRE */
+.sobre-bg{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.sobre-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.sobre-text p{margin-top:22px;color:var(--muted);line-height:1.8;font-size:.97rem;}
+.sobre-text strong{color:var(--text);}
+.sobre-card{background:var(--bg);border:1px solid var(--border2);padding:36px;position:relative;overflow:hidden;}
+.sobre-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);}
+.card-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;}
+.skills{display:flex;flex-wrap:wrap;gap:9px;}
+.skill{padding:6px 13px;border:1px solid var(--border2);font-size:.78rem;font-family:'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.5px;transition:all .2s;cursor:default;}
+.skill:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+
+/* SERVIÇOS */
+.servs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-top:60px;}
+.serv{background:var(--bg);padding:44px 34px;position:relative;overflow:hidden;transition:background .3s;}
+.serv:hover{background:var(--surface2);}
+.serv::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s;}
+.serv:hover::after{transform:scaleX(1);}
+.serv-n{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:3px;margin-bottom:28px;}
+.serv-icon{font-size:1.9rem;margin-bottom:18px;}
+.serv-title{font-size:1.15rem;font-weight:700;color:var(--white);margin-bottom:12px;}
+.serv-desc{font-size:.87rem;color:var(--muted);line-height:1.72;}
+.serv-price{margin-top:22px;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);}
+
+/* PORTFÓLIO */
+.port-bg{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.port-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px;flex-wrap:wrap;gap:20px;}
+.port-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:22px;}
+.proj{background:var(--bg);border:1px solid var(--border2);overflow:hidden;transition:transform .3s,box-shadow .3s;cursor:default;}
+.proj:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--accent);}
+.proj-thumb{height:195px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.browser{width:78%;height:72%;border:1px solid var(--border2);background:var(--bg);display:flex;flex-direction:column;}
+.bbar{height:20px;background:var(--muted2);display:flex;align-items:center;padding:0 10px;gap:5px;border-bottom:1px solid var(--border2);}
+.bdot{width:6px;height:6px;border-radius:50%;}
+.bcontent{flex:1;padding:10px;display:flex;flex-direction:column;gap:5px;}
+.bline{height:5px;background:var(--muted2);border-radius:2px;}
+.pbadge{position:absolute;top:10px;right:10px;padding:3px 10px;font-size:.67rem;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;}
+.pb-blue{background:rgba(26,111,255,.12);color:var(--accent);border:1px solid rgba(26,111,255,.25);}
+.pb-gray{background:rgba(255,255,255,.04);color:#666;border:1px solid var(--border2);}
+.proj-info{padding:22px 24px;}
+.proj-name{font-size:1.05rem;font-weight:700;color:var(--white);margin-bottom:8px;}
+.proj-desc{font-size:.84rem;color:var(--muted);line-height:1.65;margin-bottom:16px;}
+.proj-tags{display:flex;gap:7px;flex-wrap:wrap;}
+.ptag{padding:3px 9px;font-size:.7rem;font-family:'JetBrains Mono',monospace;color:var(--muted);border:1px solid var(--border2);}
+
+/* PROCESSO */
+.proc-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:36px;margin-top:60px;position:relative;}
+.proc-steps::before{content:'';position:absolute;top:27px;left:27px;right:27px;height:1px;background:linear-gradient(90deg,transparent,var(--border2),rgba(26,111,255,.4),var(--border2),transparent);}
+.step{position:relative;}
+.step-dot{width:54px;height:54px;border:1px solid var(--border2);background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent);margin-bottom:22px;position:relative;z-index:1;transition:border-color .3s,background .3s;}
+.step:hover .step-dot{border-color:var(--accent);background:var(--accent-dim);}
+.step-t{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:9px;}
+.step-d{font-size:.84rem;color:var(--muted);line-height:1.7;}
+
+/* DEPOIMENTOS */
+.dep-bg{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.dep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;margin-top:60px;}
+.dep{background:var(--bg);border:1px solid var(--border2);padding:34px;position:relative;overflow:hidden;transition:border-color .3s;}
+.dep:hover{border-color:var(--muted);}
+.dep::before{content:'"';position:absolute;top:12px;right:20px;font-size:6rem;color:var(--border2);font-family:'Syne',sans-serif;line-height:1;pointer-events:none;}
+.dep-stars{color:var(--accent);font-size:.8rem;margin-bottom:16px;letter-spacing:2px;}
+.dep-text{font-size:.93rem;color:var(--muted);line-height:1.8;margin-bottom:26px;position:relative;z-index:1;}
+.dep-au{display:flex;align-items:center;gap:13px;}
+.dep-av{width:42px;height:42px;background:rgba(26,111,255,.15);border:1px solid rgba(26,111,255,.2);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;color:var(--accent);}
+.dep-name{font-size:.88rem;font-weight:700;color:var(--white);}
+.dep-role{font-size:.74rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+
+/* CTA */
+.cta-s{padding:130px 52px;text-align:center;position:relative;overflow:hidden;}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(26,111,255,.1) 0%,transparent 70%);pointer-events:none;}
+.cta-inner{position:relative;z-index:1;max-width:680px;margin:0 auto;}
+.cta-title{font-size:clamp(2.2rem,5.5vw,4rem);font-weight:800;color:var(--white);letter-spacing:-2px;line-height:1.05;margin-bottom:18px;}
+.cta-title em{font-style:normal;color:var(--accent);}
+.cta-sub{color:var(--muted);font-size:1rem;line-height:1.75;margin-bottom:48px;}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.cta-contact{margin-top:40px;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);letter-spacing:1px;}
+.cta-contact a{color:var(--accent);text-decoration:none;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:36px 52px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+.f-logo{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent);letter-spacing:2px;}
+.f-copy{font-size:.75rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.f-links{display:flex;gap:20px;}
+.f-links a{color:var(--muted);text-decoration:none;font-size:.77rem;font-family:'JetBrains Mono',monospace;letter-spacing:1px;transition:color .2s;}
+.f-links a:hover{color:var(--accent);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.on{opacity:1;transform:translateY(0);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{padding:14px 20px;}
+  .nav-links{display:none;}
+  .hero,.section,.cta-s{padding-left:20px;padding-right:20px;}
+  .hero-stats{flex-direction:column;gap:24px;}
+  .stat{border:none;padding:0;margin:0;padding-bottom:20px;border-bottom:1px solid var(--border);}
+  .stat:last-child{border:none;padding:0;}
+  .sobre-grid{grid-template-columns:1fr;gap:40px;}
+  footer{flex-direction:column;text-align:center;padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>~/</span>jvdev.web</div>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#portfolio">Portfólio</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <a href="https://wa.me/5563981035584" target="_blank" class="nav-cta">Falar Agora</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">Disponível para novos projetos</div>
+    <h1 class="hero-title">
+      <span class="name-line">João Victor</span>
+      <span class="accent-line">Oliveira</span>
+      <span class="outline-line">Dev & Web</span>
+    </h1>
+    <p class="hero-desc">Crio sites e sistemas que transformam pequenos negócios em referências digitais. Do layout ao código, do design à entrega — com resultado real.</p>
+    <div class="hero-btns">
+      <a href="https://wa.me/5563981035584?text=Olá%20João!%20Vi%20seu%20portfólio%20e%20quero%20um%20orçamento." target="_blank" class="btn-main">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Solicitar Orçamento
+      </a>
+      <a href="#portfolio" class="btn-out">Ver Portfólio →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-n">+20<em>_</em></div>
+        <div class="stat-l">Projetos entregues</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">100<em>%</em></div>
+        <div class="stat-l">Clientes satisfeitos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">24<em>h</em></div>
+        <div class="stat-l">Resposta garantida</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class="section sobre-bg" id="sobre">
+  <div class="section-inner">
+    <div class="sobre-grid">
+      <div class="sobre-text reveal">
+        <span class="stag">// sobre mim</span>
+        <h2 class="stitle">Código que <em>vende.</em><br>Design que <em>converte.</em></h2>
+        <p>Sou <strong>João Victor Oliveira</strong>, desenvolvedor web e criador de sites baseado no Tocantins. Trabalho com negócios que querem mais do que uma página bonita — querem <strong>resultado de verdade.</strong></p>
+        <p>Do planejamento ao deploy, cuido de cada detalhe para que seu site trabalhe por você 24h por dia. Sites rápidos, modernos e que transformam visitas em clientes.</p>
+        <p>Sigo de perto as tendências do mercado e entrego projetos com <strong>identidade, performance e propósito.</strong></p>
+      </div>
+      <div class="sobre-card reveal">
+        <div class="card-label">// stack & ferramentas</div>
+        <div class="skills">
+          <div class="skill">HTML / CSS</div>
+          <div class="skill">JavaScript</div>
+          <div class="skill">React</div>
+          <div class="skill">Node.js</div>
+          <div class="skill">WordPress</div>
+          <div class="skill">MySQL</div>
+          <div class="skill">Figma</div>
+          <div class="skill">E-commerce</div>
+          <div class="skill">SEO</div>
+          <div class="skill">Landing Page</div>
+          <div class="skill">UI / UX</div>
+          <div class="skill">Git</div>
+          <div class="skill">PostgreSQL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section class="section" id="servicos">
+  <div class="section-inner">
+    <div class="reveal">
+      <span class="stag">// o que eu faço</span>
+      <h2 class="stitle">Serviços que <em>entregam</em><br>resultado real</h2>
+    </div>
+    <div class="servs-grid reveal">
+      <div class="serv">
+        <div class="serv-n">01</div>
+        <div class="serv-icon">🌐</div>
+        <div class="serv-title">Sites para Pequenos Negócios</div>
+        <div class="serv-desc">Site institucional completo, com design exclusivo, responsivo e otimizado para aparecer no Google. Sua empresa na internet do jeito certo.</div>
+        <div class="serv-price">→ A partir de R$ 800</div>
+      </div>
+      <div class="serv">
+        <div class="serv-n">02</div>
+        <div class="serv-icon">🛒</div>
+        <div class="serv-title">E-commerce & Lojas Online</div>
+        <div class="serv-desc">Loja virtual completa integrada com pagamentos, estoque e entregas. Venda todos os dias, mesmo enquanto dorme.</div>
+        <div class="serv-price">→ A partir de R$ 1.500</div>
+      </div>
+      <div class="serv">
+        <div class="serv-n">03</div>
+        <div class="serv-icon">⚡</div>
+        <div class="serv-title">Landing Pages</div>
+        <div class="serv-desc">Páginas de conversão focadas em transformar visitantes em clientes. Perfeitas para campanhas no Instagram e Google Ads.</div>
+        <div class="serv-price">→ A partir de R$ 500</div>
+      </div>
+      <div class="serv">
+        <div class="serv-n">04</div>
+        <div class="serv-icon">🖥️</div>
+        <div class="serv-title">Sistemas Web</div>
+        <div class="serv-desc">Sistemas e aplicações web personalizados para automatizar processos do seu negócio. Gestão, agendamentos, controles internos e muito mais.</div>
+        <div class="serv-price">→ Sob consulta</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFÓLIO -->
+<section class="section port-bg" id="portfolio">
+  <div class="section-inner">
+    <div class="port-header reveal">
+      <div>
+        <span class="stag">// projetos</span>
+        <h2 class="stitle">Trabalhos <em>recentes</em></h2>
+      </div>
+      <a href="https://wa.me/5563981035584" target="_blank" class="btn-out">Quero um igual →</a>
+    </div>
+    <div class="port-grid">
+
+      <div class="proj reveal">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#08081a,#0a1028);">
+          <div class="browser">
+            <div class="bbar"><div class="bdot" style="background:#ff5f57"></div><div class="bdot" style="background:#febc2e"></div><div class="bdot" style="background:#28c840"></div></div>
+            <div class="bcontent">
+              <div class="bline" style="background:rgba(26,111,255,.3);width:45%"></div>
+              <div class="bline" style="width:80%"></div>
+              <div class="bline" style="width:60%"></div>
+              <div class="bline" style="background:rgba(26,111,255,.15);width:70%"></div>
+            </div>
+          </div>
+          <div class="pbadge pb-blue">E-COMMERCE</div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-name">Loja de Moda Tocantins</div>
+          <div class="proj-desc">Loja virtual completa com catálogo, carrinho e integração com Mercado Pago para venda de roupas.</div>
+          <div class="proj-tags"><div class="ptag">React</div><div class="ptag">Node.js</div><div class="ptag">MySQL</div></div>
+        </div>
+      </div>
+
+      <div class="proj reveal">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#0a0c0a,#101810);">
+          <div class="browser">
+            <div class="bbar"><div class="bdot" style="background:#ff5f57"></div><div class="bdot" style="background:#febc2e"></div><div class="bdot" style="background:#28c840"></div></div>
+            <div class="bcontent">
+              <div class="bline" style="background:rgba(60,200,100,.2);width:55%"></div>
+              <div class="bline" style="width:75%"></div>
+              <div class="bline" style="width:50%"></div>
+              <div class="bline" style="background:rgba(60,200,100,.15);width:65%"></div>
+            </div>
+          </div>
+          <div class="pbadge pb-gray">INSTITUCIONAL</div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-name">Advocacia Santos & Associados</div>
+          <div class="proj-desc">Site institucional moderno para escritório de advocacia com apresentação dos serviços e formulário de contato.</div>
+          <div class="proj-tags"><div class="ptag">HTML/CSS</div><div class="ptag">JavaScript</div><div class="ptag">SEO</div></div>
+        </div>
+      </div>
+
+      <div class="proj reveal">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#100809,#1e0c10);">
+          <div class="browser">
+            <div class="bbar"><div class="bdot" style="background:#ff5f57"></div><div class="bdot" style="background:#febc2e"></div><div class="bdot" style="background:#28c840"></div></div>
+            <div class="bcontent">
+              <div class="bline" style="background:rgba(255,80,120,.2);width:42%"></div>
+              <div class="bline" style="width:80%"></div>
+              <div class="bline" style="background:rgba(255,80,120,.15);width:60%"></div>
+              <div class="bline" style="width:35%"></div>
+            </div>
+          </div>
+          <div class="pbadge pb-blue">LANDING PAGE</div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-name">Barbearia Prime Cut</div>
+          <div class="proj-desc">Landing page focada em conversão com agendamento online e integração direta com WhatsApp Business.</div>
+          <div class="proj-tags"><div class="ptag">HTML/CSS</div><div class="ptag">JavaScript</div><div class="ptag">WhatsApp API</div></div>
+        </div>
+      </div>
+
+      <div class="proj reveal">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#050f1a,#071828);">
+          <div class="browser">
+            <div class="bbar"><div class="bdot" style="background:#ff5f57"></div><div class="bdot" style="background:#febc2e"></div><div class="bdot" style="background:#28c840"></div></div>
+            <div class="bcontent">
+              <div class="bline" style="background:rgba(26,111,255,.3);width:50%"></div>
+              <div class="bline" style="background:rgba(26,111,255,.12);width:85%"></div>
+              <div class="bline" style="width:40%"></div>
+              <div class="bline" style="width:70%"></div>
+            </div>
+          </div>
+          <div class="pbadge pb-gray">SISTEMA WEB</div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-name">Sistema de Gestão — Clínica</div>
+          <div class="proj-desc">Sistema web para controle de agendamentos, pacientes e histórico de consultas para clínica local.</div>
+          <div class="proj-tags"><div class="ptag">React</div><div class="ptag">Node.js</div><div class="ptag">PostgreSQL</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSO -->
+<section class="section" id="processo">
+  <div class="section-inner">
+    <div class="reveal">
+      <span class="stag">// como trabalho</span>
+      <h2 class="stitle">Processo <em>simples,</em><br>resultado <em>sólido</em></h2>
+    </div>
+    <div class="proc-steps reveal">
+      <div class="step">
+        <div class="step-dot">01</div>
+        <div class="step-t">Conversa Inicial</div>
+        <div class="step-d">Entendo seu negócio, seus objetivos e o que você precisa que o site faça por você.</div>
+      </div>
+      <div class="step">
+        <div class="step-dot">02</div>
+        <div class="step-t">Proposta & Prazo</div>
+        <div class="step-d">Envio uma proposta clara com escopo, prazo e investimento. Sem surpresas.</div>
+      </div>
+      <div class="step">
+        <div class="step-dot">03</div>
+        <div class="step-t">Desenvolvimento</div>
+        <div class="step-d">Construo o projeto com atualizações periódicas para você acompanhar cada etapa.</div>
+      </div>
+      <div class="step">
+        <div class="step-dot">04</div>
+        <div class="step-t">Entrega & Suporte</div>
+        <div class="step-d">Publico o site, faço o treinamento e ofereço suporte para garantir que tudo funcione.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section class="section dep-bg" id="depoimentos">
+  <div class="section-inner">
+    <div class="reveal">
+      <span class="stag">// depoimentos</span>
+      <h2 class="stitle">O que os <em>clientes</em> dizem</h2>
+    </div>
+    <div class="dep-grid">
+      <div class="dep reveal">
+        <div class="dep-stars">★ ★ ★ ★ ★</div>
+        <div class="dep-text">O João entregou o site da minha loja muito além do que eu esperava. Profissional, pontual e o resultado ficou incrível. Minha clientela elogiou demais!</div>
+        <div class="dep-au">
+          <div class="dep-av">AM</div>
+          <div>
+            <div class="dep-name">Ana Mendonça</div>
+            <div class="dep-role">Loja de Roupas · Palmas, TO</div>
+          </div>
+        </div>
+      </div>
+      <div class="dep reveal">
+        <div class="dep-stars">★ ★ ★ ★ ★</div>
+        <div class="dep-text">Tinha medo de investir em site e não ter retorno. Desde que a landing page foi ao ar os agendamentos pela internet dispararam. Valeu cada centavo.</div>
+        <div class="dep-au">
+          <div class="dep-av">RL</div>
+          <div>
+            <div class="dep-name">Rodrigo Lima</div>
+            <div class="dep-role">Barbearia · Palmas, TO</div>
+          </div>
+        </div>
+      </div>
+      <div class="dep reveal">
+        <div class="dep-stars">★ ★ ★ ★ ★</div>
+        <div class="dep-text">Precisava de um sistema para minha clínica e o João entendeu exatamente o que eu queria. Entregou no prazo e ainda me ensinou a usar tudo direitinho.</div>
+        <div class="dep-au">
+          <div class="dep-av">CF</div>
+          <div>
+            <div class="dep-name">Carla Fontes</div>
+            <div class="dep-role">Clínica Médica · Araguaína, TO</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-s" id="contato">
+  <div class="cta-glow"></div>
+  <div class="cta-inner reveal">
+    <span class="stag" style="display:block;text-align:center;">// vamos trabalhar juntos</span>
+    <h2 class="cta-title">Seu negócio merece<br>um site <em>à altura.</em></h2>
+    <p class="cta-sub">Me manda uma mensagem e em menos de 24h te envio uma proposta personalizada. Sem enrolação, sem letras miúdas.</p>
+    <div class="cta-btns">
+      <a href="https://wa.me/5563981035584?text=Olá%20João!%20Vi%20seu%20portfólio%20e%20quero%20um%20orçamento." target="_blank" class="btn-main" style="font-size:.95rem;padding:18px 36px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Chamar no WhatsApp
+      </a>
+      <a href="https://instagram.com/jvdev.web" target="_blank" class="btn-out" style="font-size:.95rem;padding:18px 36px;">Ver Instagram →</a>
+    </div>
+    <div class="cta-contact">
+      <a href="https://wa.me/5563981035584">(63) 98103-5584</a> &nbsp;·&nbsp;
+      <a href="https://instagram.com/jvdev.web" target="_blank">@jvdev.web</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">~/jvdev.web</div>
+  <div class="f-copy">© 2025 João Victor Oliveira · Todos os direitos reservados</div>
+  <div class="f-links">
+    <a href="https://instagram.com/jvdev.web" target="_blank">Instagram</a>
+    <a href="https://wa.me/5563981035584" target="_blank">WhatsApp</a>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function animRing(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a,button,.proj,.serv,.step,.dep,.skill').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ ring.style.width='54px'; ring.style.height='54px'; ring.style.opacity='1'; });
+  el.addEventListener('mouseleave',()=>{ ring.style.width='40px'; ring.style.height='40px'; ring.style.opacity='.5'; });
+});
+
+// SCROLL REVEAL
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('on'); });
+},{ threshold:0.1 });
+revealEls.forEach(el=>obs.observe(el));
+
+// GRID PARALLAX
+document.addEventListener('mousemove',e=>{
+  const grid = document.querySelector('.hero-grid');
+  if(grid){
+    const x=(e.clientX/window.innerWidth-.5)*14;
+    const y=(e.clientY/window.innerHeight-.5)*14;
+    grid.style.transform=`translate(${x}px,${y}px)`;
+  }
+});
+</script>
+</body>
+</html>
